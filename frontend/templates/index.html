@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChronoCart — Price Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- ===== Auth Gate ===== -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand">
+        <span class="brand-mark">⏱</span>
+        <span class="brand-name">ChronoCart</span>
+      </div>
+      <p class="auth-tagline">Watch prices. Buy at the right moment.</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Log in</button>
+        <button class="auth-tab" data-tab="register">Create account</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <label>Email
+          <input type="email" name="email" required autocomplete="email">
+        </label>
+        <label>Password
+          <input type="password" name="password" required autocomplete="current-password">
+        </label>
+        <p class="form-error" id="login-error"></p>
+        <button type="submit" class="btn btn-primary">Log in</button>
+      </form>
+
+      <form id="register-form" class="auth-form hidden">
+        <label>Name
+          <input type="text" name="name" required autocomplete="name">
+        </label>
+        <label>Email
+          <input type="email" name="email" required autocomplete="email">
+        </label>
+        <label>Password
+          <input type="password" name="password" required minlength="6" autocomplete="new-password">
+        </label>
+        <p class="form-error" id="register-error"></p>
+        <button type="submit" class="btn btn-primary">Create account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Main Dashboard ===== -->
+  <div id="dashboard" class="dashboard hidden">
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">⏱</span>
+        <span class="brand-name">ChronoCart</span>
+      </div>
+      <nav class="topbar-nav">
+        <button class="nav-link active" data-view="watchlist">Watchlist</button>
+        <button class="nav-link" data-view="settings">Notifications</button>
+      </nav>
+      <div class="topbar-user">
+        <span id="user-name-label"></span>
+        <button id="logout-btn" class="btn btn-ghost">Log out</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <!-- ----- Watchlist View ----- -->
+      <section id="view-watchlist" class="view active">
+
+        <div class="add-product-bar">
+          <form id="add-product-form" class="add-product-form">
+            <input type="url" name="url" placeholder="Paste a Daraz product link…" required>
+            <input type="number" name="target_price" placeholder="Alert at price (optional)" step="0.01" min="0">
+            <button type="submit" class="btn btn-primary">
+              <span class="btn-label">Track price</span>
+            </button>
+          </form>
+          <p class="form-error" id="add-product-error"></p>
+        </div>
+
+        <div class="section-heading-row">
+          <h2 class="section-heading">Your watchlist</h2>
+          <span class="live-indicator"><span class="pulse-dot"></span>tracking live</span>
+        </div>
+
+        <div id="watchlist-empty" class="empty-state hidden">
+          <p class="empty-title">Nothing tracked yet.</p>
+          <p class="empty-body">Paste a product link above. ChronoCart checks the price on a schedule and tells you the moment it drops.</p>
+        </div>
+
+        <div id="watchlist-items" class="watchlist-grid"></div>
+      </section>
+
+      <!-- ----- Settings View ----- -->
+      <section id="view-settings" class="view">
+        <h2 class="section-heading">Notification settings</h2>
+        <form id="settings-form" class="settings-form">
+          <label class="toggle-row">
+            <span>
+              <span class="toggle-title">Email alerts</span>
+              <span class="toggle-desc">Get an email the moment a tracked price drops to your target.</span>
+            </span>
+            <input type="checkbox" name="notify_email" class="toggle-switch">
+          </label>
+          <label class="toggle-row">
+            <span>
+              <span class="toggle-title">Push notifications</span>
+              <span class="toggle-desc">Get a push alert on this device. (Requires browser permission.)</span>
+            </span>
+            <input type="checkbox" name="notify_push" class="toggle-switch">
+          </label>
+          <p class="form-success hidden" id="settings-success">Saved.</p>
+          <button type="submit" class="btn btn-primary">Save settings</button>
+        </form>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ----- Price History Modal ----- -->
+  <div id="history-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <button class="modal-close" id="modal-close-btn">&times;</button>
+      <h3 id="modal-product-name" class="modal-title"></h3>
+      <div class="modal-price-row">
+        <div class="modal-price-block">
+          <span class="modal-price-label">Current</span>
+          <span class="modal-price-value" id="modal-current-price">—</span>
+        </div>
+        <div class="modal-price-block">
+          <span class="modal-price-label">Lowest seen</span>
+          <span class="modal-price-value modal-price-low" id="modal-lowest-price">—</span>
+        </div>
+        <div class="modal-price-block">
+          <span class="modal-price-label">Your target</span>
+          <span class="modal-price-value" id="modal-target-price">—</span>
+        </div>
+      </div>
+      <canvas id="history-chart" width="600" height="220"></canvas>
+      <div class="modal-actions">
+        <a id="modal-product-link" href="#" target="_blank" rel="noopener" class="btn btn-secondary">View product ↗</a>
+        <button id="modal-remove-btn" class="btn btn-danger">Remove from watchlist</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
